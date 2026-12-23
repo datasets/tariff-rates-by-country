@@ -1,0 +1,524 @@
+{
+  "name": "tariff-rates-by-country",
+  "title": "Average Import Tariff Rates by Country since 1988",
+  "description": "India charged an average tariff of 56% on imports in 1990 and 5% in 2022; China went from 32% to 2%. The average import tariff of 188 countries and territories and the EU each year from 1988 to 2022, for all goods, manufactured goods and primary goods.",
+  "keywords": [
+    "tariff rates by country",
+    "average tariff by country",
+    "import tariffs by country",
+    "countries with the highest tariffs",
+    "countries with the lowest tariffs",
+    "India tariff rate",
+    "China tariff rate",
+    "Brazil import tariff",
+    "EU average tariff",
+    "weighted average tariff",
+    "customs duty by country",
+    "World Bank tariff data"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0 (World Bank open data: free to reuse with credit and changes stated)",
+      "path": "https://datacatalog.worldbank.org/public-licenses#cc-by"
+    }
+  ],
+  "sources": [
+    {
+      "title": "World Bank, World Development Indicators: Tariff rate, applied, weighted mean, all products (TM.TAX.MRCH.WM.AR.ZS) and five related series; World Bank staff estimates from UNCTAD TRAINS and WTO data",
+      "path": "https://data.worldbank.org/indicator/TM.TAX.MRCH.WM.AR.ZS"
+    },
+    {
+      "title": "World Bank Indicators API (the address the build script reads)",
+      "path": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.MRCH.WM.AR.ZS?format=json&per_page=20000"
+    }
+  ],
+  "status": "monitored",
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 800,
+    "gate": {
+      "resources": {
+        "tariff-rates": {
+          "key": [
+            "country_code",
+            "year"
+          ],
+          "dateField": "year",
+          "maxKeyLoss": 0.05
+        }
+      }
+    }
+  },
+  "resources": [
+    {
+      "name": "tariff-rates",
+      "path": "data/tariff-rates.csv",
+      "title": "Average import tariff by country and year, 1988 to 2022",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country_code",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Three-letter country code (ISO 3166-1; the World Bank uses EUU for the European Union)."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country, territory or union, as the World Bank spells it."
+          },
+          {
+            "name": "area_type",
+            "type": "string",
+            "description": "country (including territories such as Hong Kong and Bermuda) or union (the European Union).",
+            "constraints": {
+              "enum": [
+                "country",
+                "union"
+              ]
+            }
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "description": "World Bank region. Blank for the European Union."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year the tariffs applied."
+          },
+          {
+            "name": "weighted_all",
+            "type": "number",
+            "description": "Average import tariff in percent on all goods, weighted by how much of each product the country imports. The usual headline figure."
+          },
+          {
+            "name": "simple_all",
+            "type": "number",
+            "description": "Average import tariff in percent on all goods, counting every imported product equally."
+          },
+          {
+            "name": "weighted_manufactured",
+            "type": "number",
+            "description": "Average import tariff in percent on manufactured goods, weighted by how much of each product the country imports."
+          },
+          {
+            "name": "simple_manufactured",
+            "type": "number",
+            "description": "Average import tariff in percent on manufactured goods, counting every imported product equally."
+          },
+          {
+            "name": "weighted_primary",
+            "type": "number",
+            "description": "Average import tariff in percent on primary goods (food, farm products, fuels, ores and non-ferrous metals), weighted by how much of each product the country imports."
+          },
+          {
+            "name": "simple_primary",
+            "type": "number",
+            "description": "Average import tariff in percent on primary goods (food, farm products, fuels, ores and non-ferrous metals), counting every imported product equally."
+          },
+          {
+            "name": "eu_rate",
+            "type": "string",
+            "description": "yes if the row carries the European Union's shared tariff (the EU itself, and members in years when all six figures match the EU's); otherwise no. Added by DataHub.",
+            "constraints": {
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          },
+          {
+            "name": "outlier",
+            "type": "string",
+            "description": "high or low if either all-goods average is far out of line with the nearest years before and after (within three years): at least double both and 3 points above them, or at most half of both and 3 points below. Often a fault in the source. Blank otherwise, and the first and last years cannot be tested. Added by DataHub.",
+            "constraints": {
+              "enum": [
+                "high",
+                "low"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "india-china-brazil",
+      "title": "India's average tariff fell from 56% in 1990 to 5% in 2022, and China's from 32% in 1992 to 2%",
+      "description": "Average import tariff on all goods, weighted by what each country imports. Lines join the years that have figures.",
+      "resources": [
+        "tariff-rates"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.weighted_all)",
+            "as": "rate"
+          },
+          {
+            "filter": "indexof(['IND','CHN','BRA'], datum.country_code) >= 0 && isValid(datum.weighted_all)"
+          },
+          {
+            "calculate": "datum.country",
+            "as": "name"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              },
+              {
+                "op": "min",
+                "field": "yr",
+                "as": "first"
+              }
+            ],
+            "groupby": [
+              "name"
+            ]
+          },
+          {
+            "calculate": "datum.name + ' ' + format(datum.rate, '.0f') + '%'",
+            "as": "label"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "scale": {
+              "domainMin": 1986,
+              "nice": false
+            },
+            "axis": {
+              "title": "Year",
+              "format": "d",
+              "values": [
+                1990,
+                1995,
+                2000,
+                2005,
+                2010,
+                2015,
+                2020
+              ],
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "rate",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                0,
+                60
+              ],
+              "nice": false
+            },
+            "axis": {
+              "title": "Average import tariff (%)",
+              "values": [
+                0,
+                10,
+                20,
+                30,
+                40,
+                50,
+                60
+              ]
+            }
+          },
+          "color": {
+            "field": "name",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "India",
+                "China",
+                "Brazil"
+              ],
+              "range": [
+                "#111827",
+                "#2563eb",
+                "#8b929d"
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "name",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "rate",
+                  "title": "Average tariff (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.first && datum.name != 'Brazil'"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "dy": -6,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.first && datum.name == 'Brazil'"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "center",
+              "dy": -9,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last"
+              },
+              {
+                "calculate": "datum.yr + 4",
+                "as": "yr"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "opacity": 0,
+              "tooltip": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "highest-2022",
+      "title": "Bermuda had the highest average tariff in 2022, 30%; India's was 5% and the EU's 1%",
+      "description": "The ten highest average import tariffs of the 143 countries and territories with 2022 figures, and six large economies for comparison. US duties actually collected were higher, 2.8% of imports.",
+      "resources": [
+        "tariff-rates"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 440,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.weighted_all)",
+            "as": "rate"
+          },
+          {
+            "filter": "datum.yr == 2022 && isValid(datum.weighted_all)"
+          },
+          {
+            "window": [
+              {
+                "op": "rank",
+                "as": "place"
+              }
+            ],
+            "sort": [
+              {
+                "field": "rate",
+                "order": "descending"
+              }
+            ]
+          },
+          {
+            "filter": "datum.place <= 10 || indexof(['BRA','IND','CHN','JPN','USA','EUU'], datum.country_code) >= 0"
+          },
+          {
+            "calculate": "datum.country_code == 'BHS' ? 'Bahamas' : datum.country_code == 'GMB' ? 'Gambia' : datum.country_code == 'COG' ? 'Republic of the Congo' : datum.country",
+            "as": "name"
+          },
+          {
+            "calculate": "indexof(['BRA','IND','CHN','JPN','USA','EUU'], datum.country_code) >= 0 ? 'Large economies' : 'Ten highest'",
+            "as": "kind"
+          },
+          {
+            "calculate": "format(datum.rate, '.1f') + '%'",
+            "as": "label"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "name",
+            "type": "nominal",
+            "sort": {
+              "field": "rate",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "title": null,
+              "ticks": false,
+              "domain": false,
+              "labelLimit": 200
+            }
+          },
+          "x": {
+            "field": "rate",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                0,
+                33
+              ],
+              "nice": false
+            },
+            "axis": {
+              "title": "Average import tariff, weighted by imports, 2022 (%)",
+              "values": [
+                0,
+                5,
+                10,
+                15,
+                20,
+                25,
+                30
+              ],
+              "grid": false
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "color": {
+                "field": "kind",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "Ten highest",
+                    "Large economies"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": {
+                  "orient": "top"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "name",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "rate",
+                  "title": "Average tariff (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 4,
+              "color": "#374151"
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
