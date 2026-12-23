@@ -1,7 +1,7 @@
 {
   "name": "tariff-rates-by-country",
   "title": "Average Import Tariff Rates by Country since 1988",
-  "description": "India charged an average tariff of 56% on imports in 1990 and 5% in 2022; China went from 32% to 2%. The average import tariff of 188 countries and territories and the EU each year from 1988 to 2022, for all goods, manufactured goods and primary goods.",
+  "description": "Weighted by what it imports, India's average tariff fell from 56% in 1990 to 5% in 2022, and China's from 32% in 1992 to 2%. Average import tariffs of 188 countries and territories and the EU, 1988 to 2022, for all, manufactured and primary goods.",
   "keywords": [
     "tariff rates by country",
     "average tariff by country",
@@ -155,8 +155,8 @@
   "views": [
     {
       "name": "india-china-brazil",
-      "title": "India's average tariff fell from 56% in 1990 to 5% in 2022, and China's from 32% in 1992 to 2%",
-      "description": "Average import tariff on all goods, weighted by what each country imports. Lines join the years that have figures.",
+      "title": "Weighted by imports, India's average tariff fell from 56% in 1990 to 5% in 2022, and China's from 32% to 2%",
+      "description": "Average import tariff on all goods, weighted by what each country imports and including lower trade-deal rates. China's line starts in 1992. Lines join the years that have figures.",
       "resources": [
         "tariff-rates"
       ],
@@ -367,8 +367,8 @@
     },
     {
       "name": "highest-2022",
-      "title": "Bermuda had the highest average tariff in 2022, 30%; India's was 5% and the EU's 1%",
-      "description": "The ten highest average import tariffs of the 143 countries and territories with 2022 figures, and six large economies for comparison. US duties actually collected were higher, 2.8% of imports.",
+      "title": "Bermuda's import-weighted tariff was 30% in 2022, the highest of 143 places with figures",
+      "description": "The ten highest import-weighted averages of the 143 countries and territories with 2022 figures, and six large economies for comparison. US duties actually collected were higher, 2.8% of imports.",
       "resources": [
         "tariff-rates"
       ],
