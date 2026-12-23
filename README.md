@@ -31,4 +31,4 @@ World Bank, [World Development Indicators](https://data.worldbank.org/indicator/
 
 ## Upkeep
 
-Checked monthly, with no new year since 2022. The World Bank adds tariff years at irregular intervals and last announced new tariff figures in [December 2024](https://datatopics.worldbank.org/world-development-indicators/release-note/dec-2024.html). The job rebuilds the file with `scripts/build.py` and publishes any change that passes a data check.
+Updated annually at best, and checked monthly: there has been no new year since 2022. The World Bank adds tariff years at irregular intervals and last announced new tariff figures in [December 2024](https://datatopics.worldbank.org/world-development-indicators/release-note/dec-2024.html). The job rebuilds the file with `scripts/build.py` and publishes any change that passes a data check.
