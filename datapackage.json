@@ -208,7 +208,8 @@
             "type": "quantitative",
             "scale": {
               "domainMin": 1986,
-              "nice": false
+              "nice": false,
+              "domainMax": 2029
             },
             "axis": {
               "title": "Year",
