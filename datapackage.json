@@ -332,24 +332,6 @@
           {
             "transform": [
               {
-                "filter": "datum.yr == datum.first && datum.name == 'Brazil'"
-              }
-            ],
-            "mark": {
-              "type": "text",
-              "align": "center",
-              "dy": -9,
-              "fontWeight": 600
-            },
-            "encoding": {
-              "text": {
-                "field": "label"
-              }
-            }
-          },
-          {
-            "transform": [
-              {
                 "filter": "datum.yr == datum.last"
               },
               {
